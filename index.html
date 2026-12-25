@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172e">
+<meta name="description" content="Think, discover, and guess in this fun clue-based trivia game.">
+<title>WHO AM I? - The Guessing Game</title>
+
+<style>
+:root {
+  --bg:#10172e;
+  --panel:#1c2745;
+  --panel2:#263454;
+  --gold:#ffc857;
+  --blue:#55b9ff;
+  --green:#37d69a;
+  --white:#f6f8ff;
+  --muted:#aab7d1;
+  --red:#ff657b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:linear-gradient(145deg,#10172e,#172b4d);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+button,input {font:inherit}
+button {cursor:pointer}
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:17px 5%;
+  border-bottom:1px solid #ffffff16;
+}
+.logo {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.logo span {color:var(--gold)}
+header button,.small-btn {
+  background:#ffffff12;
+  border:1px solid #ffffff22;
+  color:white;
+  padding:10px 14px;
+  border-radius:10px;
+}
+main {
+  width:min(950px,94%);
+  margin:30px auto;
+}
+.hero {text-align:center;margin:35px 0}
+.hero h1 {
+  font-size:clamp(36px,8vw,65px);
+  margin:10px 0;
+  letter-spacing:3px;
+}
+.hero h1 span {color:var(--gold)}
+.hero p {color:var(--muted);line-height:1.6}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:25px 0;
+}
+.stat {
+  background:var(--panel);
+  padding:17px 8px;
+  text-align:center;
+  border-radius:16px;
+  border:1px solid #ffffff12;
+}
+.stat strong {
+  display:block;
+  font-size:25px;
+  color:var(--gold);
+}
+.stat small {color:var(--muted)}
+.card {
+  background:var(--panel);
+  border:1px solid #ffffff16;
+  padding:24px;
+  border-radius:22px;
+  margin:18px 0;
+  box-shadow:0 15px 40px #0003;
+}
+h2 {margin-top:0}
+.section-label {
+  color:var(--gold);
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+.categories {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.category {
+  background:var(--panel2);
+  border:2px solid transparent;
+  border-radius:15px;
+  padding:17px 7px;
+  color:white;
+  text-align:center;
+  transition:.2s;
+}
+.category .emoji {
+  font-size:30px;
+  display:block;
+  margin-bottom:8px;
+}
+.category.active {
+  border-color:var(--gold);
+  background:#574b31;
+}
+.category:hover {transform:translateY(-3px)}
+.levels {
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+.level {
+  flex:1;
+  background:var(--panel2);
+  border:2px solid transparent;
+  color:white;
+  padding:12px 5px;
+  border-radius:12px;
+}
+.level.active {
+  border-color:var(--gold);
+  color:var(--gold);
+}
+.primary {
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(90deg,#ffc857,#ff9e44);
+  color:#222;
+  font-weight:900;
+  margin-top:18px;
+  font-size:16px;
+}
+.primary:disabled {opacity:.5;cursor:not-allowed}
+.secondary {
+  padding:13px;
+  border:1px solid #ffffff22;
+  border-radius:12px;
+  background:var(--panel2);
+  color:white;
+}
+.game-top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:13px;
+}
+.progress {
+  height:8px;
+  background:#ffffff18;
+  border-radius:20px;
+  margin:17px 0;
+  overflow:hidden;
+}
+.progress div {
+  height:100%;
+  width:0;
+  background:var(--gold);
+  transition:.3s;
+}
+.question-icon {
+  text-align:center;
+  font-size:65px;
+  margin:15px;
+}
+.clue {
+  background:var(--panel2);
+  padding:15px;
+  border-radius:12px;
+  margin:10px 0;
+  line-height:1.5;
+  animation:appear .3s;
+}
+.clue b {color:var(--gold);margin-right:8px}
+@keyframes appear {
+  from {opacity:0;transform:translateY(8px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.answer-area {
+  display:flex;
+  gap:9px;
+  margin-top:20px;
+}
+.answer-area input {
+  min-width:0;
+  flex:1;
+  padding:15px;
+  border:1px solid #ffffff30;
+  background:#10172e;
+  color:white;
+  border-radius:12px;
+  outline:none;
+}
+.answer-area input:focus {border-color:var(--gold)}
+.feedback {
+  padding:14px;
+  border-radius:12px;
+  margin-top:15px;
+  line-height:1.5;
+}
+.correct {background:#164c3c;color:#7fffc9}
+.wrong {background:#542b39;color:#ffb1bb}
+.game-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+.hidden {display:none!important}
+footer {
+  text-align:center;
+  padding:30px 10px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:500px) {
+  .categories {grid-template-columns:repeat(2,1fr)}
+  .card {padding:17px}
+  .answer-area {flex-direction:column}
+  .stats {gap:7px}
+  .stat {padding:12px 4px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">WHO <span>AM I?</span> 🎮</div>
+  <button onclick="showHome()">🏠 Home</button>
+</header>
+
+<main>
+
+<section id="home">
+  <div class="hero">
+    <div style="font-size:55px">🧠 🎯 🏆</div>
+    <h1>WHO <span>AM I?</span></h1>
+    <p>Think. Discover. Guess. Become the champion!</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong id="totalScore">0</strong><small>Total points</small></div>
+    <div class="stat"><strong id="totalWins">0</strong><small>Correct answers</small></div>
+    <div class="stat"><strong id="bestScore">0</strong><small>Best score</small></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">STEP 01</div>
+    <h2>Choose your category</h2>
+
+    <div class="categories" id="categories">
+      <button class="category active" data-category="Bible" onclick="chooseCategory(this)">
+        <span class="emoji">📖</span>Bible
+      </button>
+      <button class="category" data-category="Countries" onclick="chooseCategory(this)">
+        <span class="emoji">🌍</span>Countries
+      </button>
+      <button class="category" data-category="Animals" onclick="chooseCategory(this)">
+        <span class="emoji">🦁</span>Animals
+      </button>
+      <button class="category" data-category="Football" onclick="chooseCategory(this)">
+        <span class="emoji">⚽</span>Football
+      </button>
+      <button class="category" data-category="Mathematics" onclick="chooseCategory(this)">
+        <span class="emoji">📐</span>Mathematics
+      </button>
+      <button class="category" data-category="Technology" onclick="chooseCategory(this)">
+        <span class="emoji">💻</span>Technology
+      </button>
+      <button class="category" data-category="Science" onclick="chooseCategory(this)">
+        <span class="emoji">🔬</span>Science
+      </button>
+      <button class="category" data-category="History" onclick="chooseCategory(this)">
+        <span class="emoji">🏛️</span>History
+      </button>
+      <button class="category" data-category="Mixed" onclick="chooseCategory(this)">
+        <span class="emoji">🎲</span>Mixed
+      </button>
+    </div>
+
+    <div class="section-label" style="margin-top:28px">STEP 02</div>
+    <h2>Choose difficulty</h2>
+    <div class="levels">
+      <button class="level" onclick="chooseLevel(this,'Easy')">😊 Easy</button>
+      <button class="level active" onclick="chooseLevel(this,'Medium')">🔥 Medium</button>
+      <button class="level" onclick="chooseLevel(this,'Hard')">💎 Hard</button>
+    </div>
+
+    <button class="primary" onclick="startGame()">START PLAYING 🚀</button>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="card">
+    <div class="game-top">
+      <span id="gameCategory">📖 BIBLE</span>
+      <span id="gameLevel">MEDIUM</span>
+      <span id="round">ROUND 1</span>
+    </div>
+
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <div class="question-icon" id="questionIcon">❓</div>
+    <div style="text-align:center">
+      <div class="section-label">YOUR CHALLENGE</div>
+      <h2 style="font-size:27px">WHO AM I?</h2>
+      <p style="color:var(--muted)">Read the clues and discover the answer.</p>
+    </div>
+
+    <div id="clues"></div>
+
+    <p id="clueCount" style="color:var(--muted);font-size:13px">Clue 0 revealed</p>
+
+    <button class="secondary" style="width:100%" id="hintBtn" onclick="revealClue()">
+      🔍 REVEAL NEXT CLUE
+    </button>
+
+    <div class="answer-area">
+      <input id="answer" placeholder="Who am I? Enter your answer..." autocomplete="off">
+      <button class="primary" style="width:auto;margin:0;padding:14px 20px" onclick="checkAnswer()">GUESS</button>
+    </div>
+
+    <div id="feedback" class="hidden"></div>
+
+    <div class="game-actions">
+      <button class="secondary" onclick="giveUp()">Show answer</button>
+      <button class="secondary" onclick="nextQuestion()" id="nextBtn" disabled>Next challenge ➜</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="card" style="text-align:center">
+    <div style="font-size:75px">🏆</div>
+    <h1>GAME COMPLETED!</h1>
+    <p style="color:var(--muted)">You have completed this round.</p>
+    <h2 id="finalScore" style="font-size:45px;color:var(--gold)">0</h2>
+    <p>Points earned</p>
+    <button class="primary" onclick="startGame()">PLAY AGAIN 🔄</button>
+    <button class="secondary" style="width:100%;margin-top:10px" onclick="showHome()">CHANGE CATEGORY</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  WHO AM I? © 2026 · Learn something new every day.
+</footer>
+
+<script>
+const questions = [
+{category:"Bible",level:"Medium",answer:"Joseph",icon:"🌾",clues:["I was loved especially by my father.","My brothers sold me into slavery.","I interpreted dreams in Egypt.","I became a powerful ruler in Egypt."]},
+{category:"Bible",level:"Easy",answer:"Moses",icon:"🌊",clues:["I was placed in a basket on a river.","I grew up in Pharaoh's household.","God spoke to me through a burning bush.","I led the Israelites out of Egypt."]},
+{category:"Bible",level:"Easy",answer:"David",icon:"🪨",clues:["I was the youngest son of Jesse.","I defeated a giant with a stone.","I played music for King Saul.","I became king of Israel."]},
+{category:"Bible",level:"Medium",answer:"Esther",icon:"👑",clues:["I was a Jewish woman.","I became queen in a foreign kingdom.","I risked my position to save my people.","My story is remembered in a book named after me."]},
+{category:"Bible",level:"Medium",answer:"Daniel",icon:"🦁",clues:["I was taken to Babylon.","I refused to stop praying to God.","I was thrown into a den of lions.","God protected me."]},
+{category:"Bible",level:"Hard",answer:"Nehemiah",icon:"🧱",clues:["I served as a cupbearer to a Persian king.","I became deeply concerned about Jerusalem.","I organized the rebuilding of its walls.","My book records this rebuilding work."]},
+{category:"Bible",level:"Easy",answer:"Noah",icon:"🚢",clues:["God gave me a special instruction.","I built a huge vessel.","Animals entered it in pairs.","I survived a great flood with my family."]},
+{category:"Bible",level:"Hard",answer:"Deborah",icon:"⚖️",clues:["I was a prophetess and judge in Israel.","I held court under a palm tree.","I encouraged Barak to lead Israel's army.","My story is found in Judges."]},
+{category:"Countries",level:"Easy",answer:"Malawi",icon:"🇲🇼",clues:["I am a country in southeastern Africa.","My capital is Lilongwe.","I am famous for a large freshwater lake.","I am sometimes called the Warm Heart of Africa."]},
+{category:"Countries",level:"Medium",answer:"Japan",icon:"🇯🇵",clues:["I am an island country in East Asia.","My capital is Tokyo.","Mount Fuji is found here.","I am famous for technology and cherry blossoms."]},
+{category:"Countries",level:"Hard",answer:"Nepal",icon:"🏔️",clues:["I am a landlocked country in Asia.","Mount Everest is partly located in my territory.","My capital is Kathmandu.","My flag is not rectangular."]},
+{category:"Animals",level:"Easy",answer:"Elephant",icon:"🐘",clues:["I am one of the largest land animals.","I have a long trunk.","I have large ears.","I am known for my memory."]},
+{category:"Animals",level:"Medium",answer:"Giraffe",icon:"🦒",clues:["I live in Africa.","I have a very long neck.","I feed on leaves high in trees.","I am the tallest living land animal."]},
+{category:"Animals",level:"Hard",answer:"Platypus",icon:"🦆",clues:["I am native to Australia.","I am a mammal that lays eggs.","I have a bill similar to a duck.","I can detect electrical signals underwater."]},
+{category:"Football",level:"Easy",answer:"Lionel Messi",icon:"⚽",clues:["I am an Argentine footballer.","I played for Barcelona for many years.","I won the 2022 FIFA World Cup.","I am famous for my left foot."]},
+{category:"Football",level:"Medium",answer:"Cristiano Ronaldo",icon:"🏆",clues:["I am a Portuguese footballer.","I have played for Manchester United and Real Madrid.","I am famous for my goal-scoring ability.","My nickname is CR7."]},
+{category:"Mathematics",level:"Easy",answer:"Pythagoras",icon:"📐",clues:["I was an ancient Greek mathematician.","My name is connected to a famous theorem.","My theorem concerns right-angled triangles.","It relates the squares of three sides."]},
+{category:"Mathematics",level:"Medium",answer:"Isaac Newton",icon:"🍎",clues:["I was an English scientist and mathematician.","I contributed to the development of calculus.","I formulated laws of motion.","I am associated with the law of universal gravitation."]},
+{category:"Technology",level:"Easy",answer:"Computer",icon:"💻",clues:["I process information.","I can store data.","I use hardware and software.","You can use me for programming."]},
+{category:"Technology",level:"Medium",answer:"Internet",icon:"🌐",clues:["I connect millions of devices around the world.","I allow people to exchange information.","I make websites accessible.","I am essential for online communication."]},
+{category:"Science",level:"Easy",answer:"Sun",icon:"☀️",clues:["I am at the centre of our solar system.","I provide light and heat.","Earth revolves around me.","I am a star."]},
+{category:"Science",level:"Medium",answer:"Oxygen",icon:"🫁",clues:["I am a chemical element.","I am represented by the symbol O.","Humans need me for respiration.","I make up about 21% of Earth's atmosphere."]},
+{category:"History",level:"Easy",answer:"Nelson Mandela",icon:"🕊️",clues:["I was born in South Africa.","I fought against apartheid.","I spent many years in prison.","I became South Africa's first Black president."]},
+{category:"History",level:"Medium",answer:"Cleopatra",icon:"👑",clues:["I was a ruler of ancient Egypt.","I belonged to the Ptolemaic dynasty.","I was associated with Julius Caesar and Mark Antony.","I am one of history's best-known Egyptian queens."]}
+];
+
+let category="Bible";
+let difficulty="Medium";
+let deck=[];
+let current=0;
+let revealed=0;
+let score=Number(localStorage.getItem("whoScore")||0);
+let wins=Number(localStorage.getItem("whoWins")||0);
+let best=Number(localStorage.getItem("whoBest")||0);
+let roundScore=0;
+let finished=false;
+
+function updateStats(){
+ document.getElementById("totalScore").textContent=score;
+ document.getElementById("totalWins").textContent=wins;
+ document.getElementById("bestScore").textContent=best;
+}
+
+function save(){
+ localStorage.setItem("whoScore",score);
+ localStorage.setItem("whoWins",wins);
+ localStorage.setItem("whoBest",best);
+ updateStats();
+}
+
+function chooseCategory(button){
+ category=button.dataset.category;
+ document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function chooseLevel(button,value){
+ difficulty=value;
+ document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function showScreen(id){
+ ["home","game","result"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function showHome(){
+ showScreen("home");
+ updateStats();
+}
+
+function startGame(){
+ let available=questions.filter(q=>(category==="Mixed"||q.category===category)&&q.level===difficulty);
+ if(!available.length){
+  alert("No questions available for this category and level yet. Try another difficulty.");
+  return;
+ }
+ deck=[...available].sort(()=>Math.random()-.5);
+ current=0;
+ roundScore=0;
+ finished=false;
+ showScreen("game");
+ loadQuestion();
+}
+
+function loadQuestion(){
+ revealed=0;
+ finished=false;
+ let q=deck[current];
+ document.getElementById("gameCategory").textContent=q.icon+" "+q.category.toUpperCase();
+ document.getElementById("gameLevel").textContent=difficulty.toUpperCase();
+ document.getElementById("round").textContent="ROUND "+(current+1)+" / "+deck.length;
+ document.getElementById("questionIcon").textContent=q.icon;
+ document.getElementById("clues").innerHTML="";
+ document.getElementById("clueCount").textContent="Clue 0 revealed";
+ document.getElementById("feedback").className="hidden";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("answer").value="";
+ document.getElementById("answer").disabled=false;
+ document.getElementById("nextBtn").disabled=true;
+ document.getElementById("hintBtn").disabled=false;
+ document.getElementById("hintBtn").textContent="🔍 REVEAL NEXT CLUE";
+ document.getElementById("progressBar").style.width=((current/deck.length)*100)+"%";
+}
+
+function revealClue(){
+ if(finished)return;
+ let q=deck[current];
+ if(revealed>=q.clues.length)return;
+ revealed++;
+ let div=document.createElement("div");
+ div.className="clue";
+ div.innerHTML="<b>CLUE "+revealed+"</b>";
+ div.appendChild(document.createTextNode(q.clues[revealed-1]));
+ document.getElementById("clues").appendChild(div);
+ document.getElementById("clueCount").textContent="Clue "+revealed+" of "+q.clues.length+" revealed";
+ if(revealed===q.clues.length)document.getElementById("hintBtn").disabled=true;
+}
+
+function normalize(value){
+ return value.toLowerCase().replace(/[^a-z0-9]/g,"").trim();
+}
+
+function checkAnswer(){
+ if(finished)return;
+ let input=document.getElementById("answer").value.trim();
+ if(!input){
+  alert("Please enter your answer!");
+  return;
+ }
+ let q=deck[current];
+ let feedback=document.getElementById("feedback");
+ if(normalize(input)===normalize(q.answer)){
+  let points=difficulty==="Easy"?10:difficulty==="Medium"?20:30;
+  points+=Math.max(0,(q.clues.length-revealed)*5);
+  score+=points;
+  roundScore+=points;
+  wins++;
+  best=Math.max(best,roundScore);
+  save();
+  finished=true;
+  feedback.className="feedback correct";
+  feedback.innerHTML="🎉 CORRECT! You are right!<br><b>"+q.answer+"</b><br>You earned "+points+" points!";
+  endQuestion();
+ }else{
+  feedback.className="feedback wrong";
+  feedback.textContent="❌ Not quite! Think again and try another answer.";
+ }
+}
+
+function giveUp(){
+ if(finished)return;
+ let q=deck[current];
+ finished=true;
+ let feedback=document.getElementById("feedback");
+ feedback.className="feedback wrong";
+ feedback.innerHTML="The correct answer was <b>"+q.answer+"</b>.<br>Keep learning and try the next challenge!";
+ endQuestion();
+}
+
+function endQuestion(){
+ document.getElementById("answer").disabled=true;
+ document.getElementById("nextBtn").disabled=false;
+ document.getElementById("hintBtn").disabled=true;
+ document.getElementById("progressBar").style.width=(((current+1)/deck.length)*100)+"%";
+}
+
+function nextQuestion(){
+ if(!finished)return;
+ current++;
+ if(current>=deck.length){
+  document.getElementById("finalScore").textContent=roundScore;
+  showScreen("result");
+  return;
+ }
+ loadQuestion();
+}
+
+document.getElementById("answer").addEventListener("keydown",e=>{
+ if(e.key==="Enter")checkAnswer();
+});
+
+updateStats();
+</script>
+</body>
+</html>
